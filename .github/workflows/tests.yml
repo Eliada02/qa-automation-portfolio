@@ -39,12 +39,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Run UI tests (${{ matrix.viewport }})
-        run: >
-          robot --outputdir results/ui-${{ matrix.viewport }}
-          --variable BROWSER:headlesschrome
-          --variable VIEWPORT:${{ matrix.viewport }}
-          --skiponfailure known-defect
-          tests/ui
+        # The demo site is a third-party app that sometimes drops clicks for a while.
+        # Failed tests are re-run ONCE and the reports are merged: a test that passes
+        # on the re-run shows up as flaky in the report instead of being hidden.
+        # A test that fails twice still fails the build.
+        run: |
+          OUT=results/ui-${{ matrix.viewport }}
+          ARGS="--variable BROWSER:headlesschrome --variable VIEWPORT:${{ matrix.viewport }} --skiponfailure known-defect"
+          robot --outputdir $OUT $ARGS tests/ui && exit 0
+          echo "::warning::Some UI tests failed. Re-running only the failed tests once."
+          robot --outputdir $OUT --output rerun.xml --log NONE --report NONE --rerunfailed $OUT/output.xml $ARGS tests/ui || true
+          rebot --outputdir $OUT --output output.xml --merge $OUT/output.xml $OUT/rerun.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
