@@ -19,6 +19,7 @@ ${COMPLETE_HEADER}      css=.complete-header
 
 *** Keywords ***
 Go To Cart
+    Wait Until Element Is Visible    ${CART_LINK}
     Click Element    ${CART_LINK}
     Wait Until Location Contains    /cart.html
 
@@ -45,8 +46,12 @@ Checkout Overview Should Be Open
 
 Checkout Should Fail With Error
     [Documentation]    Template keyword for data-driven form validation cases.
+    ...    The form is opened through the UI (cart -> Checkout), not with a deep link:
+    ...    on this site a deep link is served by a GitHub Pages 404 page that redirects
+    ...    with JavaScript, so the page loads twice and typing can be lost.
     [Arguments]    ${first_name}    ${last_name}    ${postal_code}    ${expected_message}
-    Go To    ${BASE_URL}/checkout-step-one.html
+    Go To Cart
+    Start Checkout
     Wait Until Element Is Visible    ${FIRST_NAME_INPUT}
     Fill Checkout Information    ${first_name}    ${last_name}    ${postal_code}
     Wait Until Element Is Visible    ${CHECKOUT_ERROR}
