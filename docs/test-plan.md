@@ -64,6 +64,7 @@ Risk = **Likelihood** of failure × **Impact** if it fails (1 = low, 3 = high). 
   - *Error guessing*: case-sensitive usernames, SQL-injection style input
   - *Data-driven templates*: negative cases kept in readable tables
 - **Known defects** stay in the suite tagged `known-defect`. They are reported as SKIP while the bug exists and turn PASS by themselves once it is fixed, so a fix is detected automatically.
+- **Flaky tests:** in CI, failed UI tests are re-run once and the two reports are merged. A test that passes on the re-run is visible as flaky in the report; a test that fails twice fails the build. Flakiness is never hidden by retrying inside a test.
 - **Evidence:** screenshot on every UI failure (automatic), raw HTTP request/response for API defects, DOM values and console output from the browser (DevTools).
 
 ## 5. Test environment
@@ -111,5 +112,16 @@ Risk = **Likelihood** of failure × **Impact** if it fails (1 = low, 3 = high). 
 
 **Other observations (not yet reported, need more investigation):**
 - `problem_user` sees the same image for every product on the inventory page.
-- For `problem_user`, the "Add to cart", cart and "Checkout" buttons sometimes do not respond. This could not be reproduced every time, so it needs more runs before it is reported.
+- During some periods, clicks and typing were intermittently lost for **all** users (including `standard_user`), on desktop and mobile, locally and in CI. The same tests passed 12/12 again a short time later without any change. This was investigated (see section 9) and treated as instability of the third-party test environment, not as a product defect.
 - A test-automation issue was found and fixed during the first run: locator variables were being overwritten by keyword arguments with the same name (Robot Framework variable names are case-insensitive).
+
+## 9. Investigation: intermittent UI failures in CI
+
+The first CI runs failed in the mobile UI job, although the suite passed locally. Steps taken:
+
+1. **Reproduced locally**: repeated runs failed at random, on desktop as well, so the problem was not mobile-specific.
+2. **Ruled out causes one by one** with small experiments: leftover browser processes, window resizing, driver version (same ChromeDriver 158 for Robot and plain Selenium), page re-rendering (a DOM observer installed before page load showed the form is rendered once and never replaced).
+3. **Found two real timing problems in the tests:**
+   - *Logout*: the link was clicked while the side menu was still sliding in, so the click could land on the wrong spot. Fix: wait until the element stops moving.
+   - *Checkout form validation*: the form was opened with a deep link. On this site a deep link is served by a GitHub Pages 404 page that redirects with JavaScript, so the page loads twice. Fix: open the form through the UI (cart → Checkout), as a real user does.
+4. **Remaining environment flakiness**: in failing periods, events sent by WebDriver did not reach the page at all (0 events seen by a capture listener), and the same tests passed again later with no change. This is outside the control of the test suite, so CI re-runs failed tests once and reports them as flaky.

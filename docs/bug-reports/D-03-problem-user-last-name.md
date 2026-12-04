@@ -53,4 +53,4 @@ Any customer affected by this cannot buy anything: the checkout is fully blocked
 
 ## Notes
 
-- For `problem_user`, the "Add to cart", cart and "Checkout" buttons also sometimes did not respond during testing. This could not be reproduced reliably, so it is not part of this report and needs separate investigation.
+- During testing, buttons sometimes did not respond. Further investigation showed this happened for all users during certain periods, so it is an environment issue and not part of this defect (see [test plan, section 9](../test-plan.md#9-investigation-intermittent-ui-failures-in-ci)).
