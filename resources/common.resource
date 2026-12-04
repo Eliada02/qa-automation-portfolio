@@ -29,3 +29,20 @@ Open Sauce Demo And Login As
     Click Button    id=login-button
     Wait Until Location Contains    /inventory.html
     Wait Until Element Is Visible    css=.inventory_list
+
+Wait Until Element Stops Moving
+    [Documentation]    Waits until an element is no longer animating (e.g. a sliding menu).
+    ...    Clicking an element while it moves can make the click land on the wrong spot.
+    [Arguments]    ${locator}
+    Wait Until Element Is Visible    ${locator}
+    Wait Until Keyword Succeeds    5s    100ms    Element Position Should Be Stable    ${locator}
+
+Element Position Should Be Stable
+    [Arguments]    ${locator}
+    ${element}=    Get WebElement    ${locator}
+    ${moved}=    Execute Async Javascript
+    ...    const el = arguments[0], done = arguments[arguments.length - 1];
+    ...    const a = el.getBoundingClientRect();
+    ...    setTimeout(() => { const b = el.getBoundingClientRect(); done(a.x !== b.x || a.y !== b.y); }, 150);
+    ...    ARGUMENTS    ${element}
+    Should Not Be True    ${moved}    msg=Element is still moving

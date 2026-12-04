@@ -34,7 +34,7 @@ Login Should Fail With Error
 
 Logout
     Click Button    ${BURGER_MENU}
-    Wait Until Element Is Visible    ${LOGOUT_LINK}
+    Wait Until Element Stops Moving    ${LOGOUT_LINK}
     Click Element    ${LOGOUT_LINK}
 
 Login Page Should Be Open
