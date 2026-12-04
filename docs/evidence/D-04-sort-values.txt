@@ -1,0 +1,8 @@
+# D-04 evidence, captured 2026-12-04 UTC (Chrome 158, headless, 1366x900)
+# Prices read from .inventory_item_price before and after selecting "Price (low to high)".
+
+user           before                                          after "lohi"                                    dropdown shows
+standard_user  29.99, 9.99, 15.99, 49.99, 7.99, 15.99          7.99, 9.99, 15.99, 15.99, 29.99, 49.99          Price (low to high)
+problem_user   29.99, 9.99, 15.99, 49.99, 7.99, 15.99          29.99, 9.99, 15.99, 49.99, 7.99, 15.99          Name (A to Z)
+
+# Browser console: no errors logged by the app when sorting (only third-party telemetry 4xx, unrelated).

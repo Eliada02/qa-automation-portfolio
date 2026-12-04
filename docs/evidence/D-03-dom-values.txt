@@ -1,0 +1,11 @@
+# D-03 evidence, captured 2026-12-04 UTC (Chrome 158, headless, 1366x900)
+# Values read from the DOM (DevTools > Elements > select input > Properties > value)
+# after typing into each field in order: First Name, Last Name, Postal Code.
+
+user           first-name   last-name   postal-code   result after "Continue"
+standard_user  "Test"       "User"      "1001"        /checkout-step-two.html  (expected)
+problem_user   "r"          ""          "1001"        stays on /checkout-step-one.html, no error message shown
+
+# Note: for problem_user, typing "User" into Last Name changed the First Name field
+# (it ended up as "r", the last typed character) and Last Name stayed empty.
+# Automated run (Robot Framework) screenshot: D-03-problem-user-checkout.png
