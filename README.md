@@ -16,6 +16,14 @@ Automated test suite built with **Robot Framework** and **Python**. It covers:
 | [Test cases](docs/test-cases.md) | 30 test cases with steps, expected results, priority, and traceability to the automated tests |
 | [Bug reports](docs/bug-reports/) | 4 defect reports with evidence in [`docs/evidence`](docs/evidence/) |
 
+## AI-assisted test design
+
+[`tools/testcase_generator`](tools/testcase_generator/) turns a user story with acceptance criteria into a **draft** set of test cases using Claude, plus an optional Robot Framework skeleton. The output is a structured schema, and it is checked in code: every criterion must be covered, IDs must be unique, and ambiguities go to "open questions for the product owner" instead of being invented. A person still reviews the result. The tool has its own unit tests (no API key needed), which run in CI.
+
+```bash
+python tools/testcase_generator/tcgen.py tools/testcase_generator/examples/checkout_information.md --out generated/checkout.md --robot generated/checkout.robot
+```
+
 ## Testing approach
 
 Coverage is **risk-based**. The flows that would hurt the business most if they broke get the most tests:
@@ -63,7 +71,9 @@ tests/
   ui/login.robot
   ui/checkout.robot
   api/booking_api.robot
-.github/workflows/tests.yml    # CI: API job + UI job (desktop and mobile matrix)
+tools/
+  testcase_generator/          # AI-assisted test case drafts from acceptance criteria (+ unit tests)
+.github/workflows/tests.yml    # CI: API job, tool tests, UI job (desktop and mobile matrix)
 ```
 
 ## Run locally
