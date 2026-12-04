@@ -28,3 +28,4 @@ Open Sauce Demo And Login As
     Input Password    id=password    ${VALID_PASSWORD}
     Click Button    id=login-button
     Wait Until Location Contains    /inventory.html
+    Wait Until Element Is Visible    css=.inventory_list

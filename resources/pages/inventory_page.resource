@@ -15,6 +15,7 @@ ${ITEM_NAMES}           css=.inventory_item_name
 *** Keywords ***
 Inventory Page Should Be Open
     Wait Until Location Contains    /inventory.html
+    Wait Until Element Is Visible    ${INVENTORY_TITLE}
     Element Text Should Be    ${INVENTORY_TITLE}    Products
 
 Add Product To Cart
@@ -28,6 +29,7 @@ Remove Product From Cart
 
 Cart Badge Should Show
     [Arguments]    ${count}
+    Wait Until Element Is Visible    ${CART_BADGE}
     Element Text Should Be    ${CART_BADGE}    ${count}
 
 Cart Badge Should Not Be Visible
@@ -36,6 +38,7 @@ Cart Badge Should Not Be Visible
 Sort Products By
     [Documentation]    value: az | za | lohi | hilo
     [Arguments]    ${value}
+    Wait Until Element Is Visible    ${SORT_DROPDOWN}
     Select From List By Value    ${SORT_DROPDOWN}    ${value}
 
 Get Product Prices

@@ -5,9 +5,9 @@ Resource            inventory_page.resource
 
 *** Variables ***
 ${CHECKOUT_BUTTON}      id=checkout
-${FIRST_NAME}           id=first-name
-${LAST_NAME}            id=last-name
-${POSTAL_CODE}          id=postal-code
+${FIRST_NAME_INPUT}     id=first-name
+${LAST_NAME_INPUT}      id=last-name
+${POSTAL_CODE_INPUT}    id=postal-code
 ${CONTINUE_BUTTON}      id=continue
 ${FINISH_BUTTON}        id=finish
 ${CHECKOUT_ERROR}       css=[data-test="error"]
@@ -27,14 +27,17 @@ Cart Should Contain Product
     Page Should Contain Element    xpath=//div[@class="inventory_item_name" and text()="${product_name}"]
 
 Start Checkout
+    Wait Until Element Is Visible    ${CHECKOUT_BUTTON}
     Click Button    ${CHECKOUT_BUTTON}
     Wait Until Location Contains    /checkout-step-one.html
 
 Fill Checkout Information
+    [Documentation]    Locator variables use the _INPUT suffix on purpose: Robot Framework variable
+    ...    names are case-insensitive, so ${FIRST_NAME} would be shadowed by the ${first_name} argument.
     [Arguments]    ${first_name}    ${last_name}    ${postal_code}
-    Input Text    ${FIRST_NAME}    ${first_name}
-    Input Text    ${LAST_NAME}    ${last_name}
-    Input Text    ${POSTAL_CODE}    ${postal_code}
+    Input Text    ${FIRST_NAME_INPUT}    ${first_name}
+    Input Text    ${LAST_NAME_INPUT}    ${last_name}
+    Input Text    ${POSTAL_CODE_INPUT}    ${postal_code}
     Click Element    ${CONTINUE_BUTTON}
 
 Checkout Overview Should Be Open
@@ -44,6 +47,7 @@ Checkout Should Fail With Error
     [Documentation]    Template keyword for data-driven form validation cases.
     [Arguments]    ${first_name}    ${last_name}    ${postal_code}    ${expected_message}
     Go To    ${BASE_URL}/checkout-step-one.html
+    Wait Until Element Is Visible    ${FIRST_NAME_INPUT}
     Fill Checkout Information    ${first_name}    ${last_name}    ${postal_code}
     Wait Until Element Is Visible    ${CHECKOUT_ERROR}
     Element Text Should Be    ${CHECKOUT_ERROR}    ${expected_message}
