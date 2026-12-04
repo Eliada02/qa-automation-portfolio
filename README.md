@@ -8,6 +8,14 @@ Automated test suite built with **Robot Framework** and **Python**. It covers:
 - **REST API** for a booking service ([restful-booker](https://restful-booker.herokuapp.com))
 - **CI/CD** with GitHub Actions on every push, plus a nightly regression run
 
+## QA documentation
+
+| Document | What it contains |
+|---|---|
+| [Test plan](docs/test-plan.md) | Scope, risk analysis (likelihood × impact), approach, environment, entry/exit criteria, results |
+| [Test cases](docs/test-cases.md) | 30 test cases with steps, expected results, priority, and traceability to the automated tests |
+| [Bug reports](docs/bug-reports/) | 4 defect reports with evidence in [`docs/evidence`](docs/evidence/) |
+
 ## Testing approach
 
 Coverage is **risk-based**. The flows that would hurt the business most if they broke get the most tests:
@@ -28,10 +36,12 @@ Tests for known defects are tagged `known-defect`. CI runs them with `--skiponfa
 
 | ID | Area | Defect | Severity |
 |---|---|---|---|
-| D-01 | API /auth | Invalid credentials return `200 OK` instead of `401` | Major |
-| D-02 | API /booking | Missing required field returns `500` instead of `400` | Major |
-| D-03 | UI checkout | `problem_user` cannot fill Last Name, so checkout is blocked | Critical |
-| D-04 | UI sorting | Sorting has no effect for `problem_user` | Minor |
+| [D-01](docs/bug-reports/D-01-auth-invalid-credentials-200.md) | API /auth | Invalid credentials return `200 OK` instead of `401` | Major |
+| [D-02](docs/bug-reports/D-02-booking-missing-field-500.md) | API /booking | Missing required field returns `500` instead of `400` | Major |
+| [D-03](docs/bug-reports/D-03-problem-user-last-name.md) | UI checkout | `problem_user` cannot fill Last Name, so checkout is blocked | Critical |
+| [D-04](docs/bug-reports/D-04-problem-user-sorting.md) | UI sorting | Sorting has no effect for `problem_user` | Minor |
+
+Each report has steps to reproduce, expected vs actual result, impact and evidence (raw HTTP responses, screenshots, DOM values).
 
 ## Project structure
 
@@ -44,6 +54,11 @@ resources/
     cart_checkout_page.resource
   api/
     booking_api.resource       # reusable API client keywords
+docs/
+  test-plan.md                 # scope, risk analysis, approach, results
+  test-cases.md                # test cases + traceability to automated tests
+  bug-reports/                 # D-01 ... D-04
+  evidence/                    # raw HTTP responses, screenshots, DOM values
 tests/
   ui/login.robot
   ui/checkout.robot
